@@ -342,13 +342,21 @@ async function quoteBooking(input: CreateBookingInput): Promise<BookingQuote> {
 
     const { data: jetty, error: jettyError } = await supabase
       .from('locations')
-      .select('id')
+      .select('id, name, available_for_cruises')
       .eq('id', input.pickup_location_id)
       .eq('is_active', true)
       .maybeSingle();
 
     if (jettyError || !jetty) {
       throw new Error('Please choose an available pickup jetty.');
+    }
+
+    // Some stops take transfers but are not cruise departure points. The RPC
+    // re-checks this too; failing here keeps the customer out of Paystack.
+    if (jetty.available_for_cruises === false) {
+      throw new Error(
+        `Yacht cruises do not depart from ${jetty.name}. Please choose a different pickup jetty.`,
+      );
     }
 
     const endTime = addHours(input.start_time, hours);
@@ -407,6 +415,29 @@ async function quoteBooking(input: CreateBookingInput): Promise<BookingQuote> {
 
     if (routeError || !routeData) {
       throw new Error('Please choose an available transfer route.');
+    }
+
+    // Both endpoints must still be cleared for transfers.
+    const routeRecord = routeData as RouteQuoteRecord & {
+      from_location_id: string;
+      to_location_id: string;
+    };
+    const { data: endpoints, error: endpointsError } = await supabase
+      .from('locations')
+      .select('id, name, available_for_transfers')
+      .in('id', [routeRecord.from_location_id, routeRecord.to_location_id]);
+
+    if (endpointsError) {
+      throw new Error('Please choose an available transfer route.');
+    }
+
+    const blockedEndpoint = (endpoints ?? []).find(
+      (place) => place.available_for_transfers === false,
+    );
+    if (blockedEndpoint) {
+      throw new Error(
+        `Boat transfers are not available at ${blockedEndpoint.name} right now.`,
+      );
     }
 
     if (!input.start_time || !input.rental_type) {

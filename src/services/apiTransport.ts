@@ -5,6 +5,10 @@ export interface Location {
   name: string;
   description: string | null;
   is_active: boolean;
+  /** Can a yacht cruise depart from here? Absent on rows predating the column. */
+  available_for_cruises?: boolean | null;
+  /** Can this be an endpoint of a boat transfer route? */
+  available_for_transfers?: boolean | null;
   sort_order: number;
   created_at: string;
   updated_at: string;

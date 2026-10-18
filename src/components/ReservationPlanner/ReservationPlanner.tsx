@@ -9,6 +9,7 @@ import { useBoats, useRentalBoats } from '@/hooks/useBoats';
 import { useLocations } from '@/hooks/useLocations';
 import { useExperienceLocations } from '@/hooks/useExperienceLocations';
 import { useTransportRoutes } from '@/hooks/useTransportRoutes';
+import { useSettings } from '@/hooks/useSettings';
 import {
   ArrowIcon,
   Button,
@@ -28,6 +29,8 @@ import type {
 import { initializeBookingPayment } from '@/services/apiBooking';
 import type { Boat } from '@/services/apiBoat';
 import { findBoatRoutePrice } from '@/utils/transferPricing';
+import { cruisePickupLocations } from '@/utils/locationCapabilities';
+import { overnightReturnWhatsappUrl } from '@/utils/overnightReturn';
 import {
   BEACH_HOUSE_WINDOWS,
   beachHousePriceBreakdown,
@@ -116,6 +119,9 @@ function ReservationPlanner() {
     useState<BeachHouseBookingMode>('day_use');
   const [routeId, setRouteId] = useState('');
   const [pickupJettyId, setPickupJettyId] = useState('');
+  // Overnight return pickups are arranged over WhatsApp, never booked online.
+  const [needsOvernightReturn, setNeedsOvernightReturn] = useState(false);
+  const [requestedReturnDate, setRequestedReturnDate] = useState('');
   const [isBeachHouseTransfer, setIsBeachHouseTransfer] = useState(false);
   const [beachHouseBookingReference, setBeachHouseBookingReference] =
     useState('');
@@ -153,6 +159,9 @@ function ReservationPlanner() {
   const { locations } = useLocations();
   const { experienceLocations } = useExperienceLocations();
   const { routes, isLoading: routesLoading } = useTransportRoutes();
+  const { settings } = useSettings();
+  const whatsappNumber =
+    settings?.booking_whatsapp_number ?? '2349165063000';
 
   const assets: Listing[] = useMemo(() => {
     if (experience === 'beach_house') return beachHouses;
@@ -176,6 +185,9 @@ function ReservationPlanner() {
       : experience === 'boat_cruise'
         ? 'Pickup jetty'
         : 'Route jetty';
+  // Some waterfront stops take transfers but are not cruise departure points.
+  // The server re-checks this; filtering here just keeps them out of the list.
+  const cruiseJetties = cruisePickupLocations(locations);
   const filteredRoutes = routes.filter((route) => {
     if (experience !== 'boat_rental') return true;
     const hasBoatPrice = route.boat_prices?.some(
@@ -769,7 +781,7 @@ function ReservationPlanner() {
                         value={pickupJettyId}
                       >
                         <option value="">Select a pickup jetty…</option>
-                        {locations.map((place) => (
+                        {cruiseJetties.map((place) => (
                           <option key={place.id} value={place.id}>
                             {place.name}
                           </option>
@@ -875,6 +887,80 @@ function ReservationPlanner() {
                               bookings before confirming the transfer.
                             </p>
                           </>
+                        )}
+                      </div>
+
+                      <div className={styles.full}>
+                        <label className={styles.checkboxField}>
+                          <input
+                            aria-controls="overnight-return-panel"
+                            aria-expanded={needsOvernightReturn}
+                            checked={needsOvernightReturn}
+                            onChange={(event) => {
+                              setNeedsOvernightReturn(event.target.checked);
+                              if (!event.target.checked) {
+                                setRequestedReturnDate('');
+                              }
+                            }}
+                            type="checkbox"
+                          />
+                          <span>I also need a pickup for the next day</span>
+                        </label>
+
+                        {needsOvernightReturn && (
+                          <div
+                            className={styles.overnightReturn}
+                            id="overnight-return-panel"
+                          >
+                            <p className={styles.overnightReturnTitle}>
+                              Return pickups are arranged with our team
+                            </p>
+                            <p>
+                              This booking covers your outbound crossing only.
+                              The boat does not stay overnight, so a pickup on a
+                              later day is a separate trip that our team
+                              schedules and confirms with you — it can&apos;t be
+                              paid for online yet.
+                            </p>
+
+                            <FormField label="Return date you have in mind (optional)">
+                              <TextInput
+                                min={date || minimumDate}
+                                onChange={(event) =>
+                                  setRequestedReturnDate(event.target.value)
+                                }
+                                type="date"
+                                value={requestedReturnDate}
+                              />
+                            </FormField>
+
+                            <a
+                              className={styles.overnightReturnCta}
+                              href={overnightReturnWhatsappUrl(
+                                whatsappNumber,
+                                {
+                                  boatName: selectedAsset.name,
+                                  outboundDate: date,
+                                  outboundTime: startTime,
+                                  pickupLocation:
+                                    selectedRoute?.from_location?.name,
+                                  destination: selectedRoute?.to_location?.name,
+                                  beachHouseReference: isBeachHouseTransfer
+                                    ? beachHouseBookingReference
+                                    : null,
+                                  requestedReturnDate,
+                                },
+                              )}
+                              rel="noreferrer"
+                              target="_blank"
+                            >
+                              Arrange return pickup on WhatsApp
+                            </a>
+                            <p className={styles.fieldHint}>
+                              You can still book and pay for the outbound
+                              transfer below as normal.
+                            </p>
+                          </div>
                         )}
                       </div>
                     </>
