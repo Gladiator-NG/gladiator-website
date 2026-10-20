@@ -195,6 +195,7 @@
 
 .photo {
   aspect-ratio: 1.35;
+  background: linear-gradient(145deg, #dceaf1, #f5f8fa);
   border-radius: calc(var(--radius-md) - 0.2rem) calc(var(--radius-md) - 0.2rem)
     0 0;
   overflow: hidden;
@@ -218,6 +219,11 @@
 .imageSlide img {
   border-radius: inherit;
   object-fit: cover;
+  transition: transform 600ms cubic-bezier(0.22, 0.8, 0.22, 1), filter 300ms ease;
+}
+
+.listing:hover .imageSlide img {
+  transform: scale(1.025);
 }
 
 .expandGallery,
@@ -225,6 +231,17 @@
 .imageCount {
   position: absolute;
   z-index: 2;
+}
+
+/* Covers the photo, sits under the controls above so they still win a click. */
+.photoTrigger {
+  background: none;
+  border: 0;
+  cursor: zoom-in;
+  inset: 0;
+  padding: 0;
+  position: absolute;
+  z-index: 1;
 }
 
 .expandGallery,
@@ -274,8 +291,7 @@
   border-color: rgba(255, 255, 255, 0.72);
 }
 
-.imageControl span,
-.galleryControl span {
+.imageControl span {
   border-right: 0.2rem solid currentColor;
   border-top: 0.2rem solid currentColor;
   display: block;
@@ -287,8 +303,7 @@
   left: 1.2rem;
 }
 
-.previousImage span,
-.galleryPrevious span {
+.previousImage span {
   transform: rotate(-135deg);
 }
 
@@ -296,8 +311,7 @@
   right: 1.2rem;
 }
 
-.nextImage span,
-.galleryNext span {
+.nextImage span {
   transform: rotate(45deg);
 }
 
@@ -309,6 +323,8 @@
   font-size: 1.1rem;
   font-weight: 800;
   left: 1.2rem;
+  /* A label, not a control: let clicks reach the photo underneath. */
+  pointer-events: none;
   padding: 0.5rem 0.9rem;
 }
 
@@ -547,23 +563,39 @@
 }
 
 .checkboxField {
-  align-items: center;
-  background: var(--color-shell);
+  /* Top aligned so the box tracks the first line when the label wraps. */
+  align-items: flex-start;
+  background: transparent;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   color: var(--color-text);
+  cursor: pointer;
   display: flex;
-  font-size: 1.4rem;
-  font-weight: 800;
+  font-size: 1.3rem;
+  font-weight: 600;
   gap: var(--space-3);
-  padding: 1.3rem 1.4rem;
+  line-height: 1.45;
+  padding: 1.1rem 1.2rem;
+  transition:
+    background var(--duration-base) var(--ease-out),
+    border-color var(--duration-base) var(--ease-out);
+}
+
+.checkboxField:hover {
+  border-color: rgba(47, 140, 202, 0.4);
+}
+
+.checkboxField:has(input:checked) {
+  background: rgba(47, 140, 202, 0.05);
+  border-color: rgba(47, 140, 202, 0.45);
 }
 
 .checkboxField input {
   accent-color: var(--color-ocean-blue);
   flex: 0 0 auto;
-  height: 1.8rem;
-  width: 1.8rem;
+  height: 1.7rem;
+  margin-top: 0.1rem;
+  width: 1.7rem;
 }
 
 .fieldHint {
@@ -571,6 +603,33 @@
   font-size: 1.3rem;
   line-height: 1.5;
   margin-top: var(--space-2);
+}
+
+/*
+ * Quiet reassurance under the route picker, not a warning. A full width strip
+ * rather than a pill: at rail widths the copy wraps, and a wrapped pill with a
+ * centred icon looks like a mistake.
+ */
+.returnIncluded {
+  align-items: flex-start;
+  background: rgba(47, 140, 202, 0.07);
+  border-radius: var(--radius-sm);
+  color: var(--color-navy-soft);
+  display: flex;
+  font-size: 1.2rem;
+  font-weight: 700;
+  gap: 0.7rem;
+  line-height: 1.4;
+  margin-top: var(--space-2);
+  padding: 0.8rem 1.1rem;
+}
+
+.returnIncluded svg {
+  flex: 0 0 auto;
+  height: 1.5rem;
+  margin-top: 0.1rem;
+  opacity: 0.85;
+  width: 1.5rem;
 }
 
 .checkboxField + label {
@@ -598,24 +657,30 @@
   overflow: hidden;
 }
 
+/*
+ * Stacked rather than a split row: in a 330px rail the label and a long value
+ * like "Price on request" collide and both wrap into each other.
+ */
 .priceSummaryHeader {
-  align-items: baseline;
-  display: flex;
-  gap: var(--space-3);
-  justify-content: space-between;
-  padding: 1.8rem 1.8rem 1.4rem;
+  display: grid;
+  gap: 0.5rem;
+  padding: 1.6rem 1.8rem 1.4rem;
 }
 
 .priceSummaryHeader span {
   color: var(--color-ink-muted);
-  font-size: 1.3rem;
+  font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 
 .priceSummaryHeader strong {
   color: var(--color-text);
-  font-size: 2.2rem;
+  font-size: 2.4rem;
+  font-variant-numeric: tabular-nums;
   letter-spacing: -0.035em;
-  text-align: right;
+  line-height: 1.15;
 }
 
 .priceLines {
@@ -823,20 +888,6 @@
   padding: var(--space-7);
 }
 
-.galleryOverlay {
-  align-items: center;
-  background:
-    radial-gradient(circle at 50% 20%, rgba(47, 140, 202, 0.16), transparent 36%),
-    rgba(5, 8, 12, 0.84);
-  backdrop-filter: blur(1.2rem);
-  display: flex;
-  inset: 0;
-  justify-content: center;
-  padding: var(--space-5);
-  position: fixed;
-  z-index: 50;
-}
-
 .modalOverlay {
   align-items: center;
   background:
@@ -933,155 +984,6 @@
   font-size: 1.6rem;
 }
 
-.galleryDialog {
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(246, 249, 253, 0.98)),
-    var(--color-surface);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 2.4rem;
-  max-height: calc(100svh - 4.8rem);
-  max-width: 112rem;
-  overflow: hidden;
-  width: min(100%, 112rem);
-}
-
-.galleryHeader {
-  align-items: center;
-  border-bottom: 1px solid rgba(30, 30, 30, 0.08);
-  display: flex;
-  gap: var(--space-4);
-  justify-content: space-between;
-  padding: 2.4rem 2.8rem;
-}
-
-.galleryHeader p {
-  color: var(--color-ocean-blue);
-  font-size: 1.1rem;
-  font-weight: 800;
-  letter-spacing: 0.18em;
-  margin-bottom: var(--space-1);
-  text-transform: uppercase;
-}
-
-.galleryHeader h2 {
-  color: var(--color-text);
-  font-size: clamp(2.4rem, 3vw, 3.6rem);
-  letter-spacing: -0.04em;
-}
-
-.galleryClose {
-  background: rgba(30, 30, 30, 0.04);
-  flex: 0 0 auto;
-}
-
-.galleryImage {
-  aspect-ratio: 16 / 9;
-  background:
-    radial-gradient(circle at 50% 40%, rgba(113, 188, 230, 0.14), transparent 36%),
-    #111;
-  max-height: 62svh;
-  overflow: hidden;
-  position: relative;
-}
-
-.galleryImage::before,
-.galleryImage::after {
-  content: '';
-  pointer-events: none;
-  position: absolute;
-  z-index: 1;
-}
-
-.galleryImage::before {
-  background: linear-gradient(90deg, rgba(17, 17, 17, 0.72), transparent 16%, transparent 84%, rgba(17, 17, 17, 0.72));
-  inset: 0;
-}
-
-.galleryImage::after {
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  inset: 1.2rem;
-}
-
-.galleryImageFrame {
-  inset: 0;
-  position: absolute;
-}
-
-.galleryImageFrame img {
-  object-fit: cover;
-}
-
-.galleryControl {
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(1.2rem);
-  border-color: rgba(255, 255, 255, 0.36);
-  height: 4.4rem;
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 4.4rem;
-  z-index: 2;
-}
-
-.galleryPrevious {
-  left: var(--space-4);
-}
-
-.galleryNext {
-  right: var(--space-4);
-}
-
-.galleryFooter {
-  align-items: center;
-  background: rgba(255, 255, 255, 0.72);
-  border-top: 1px solid rgba(30, 30, 30, 0.08);
-  display: flex;
-  gap: var(--space-4);
-  justify-content: space-between;
-  padding: 1.8rem 2.8rem;
-}
-
-.galleryFooter span {
-  color: var(--color-text-muted);
-  font-weight: 800;
-  white-space: nowrap;
-}
-
-.galleryThumbs {
-  display: flex;
-  gap: var(--space-2);
-  max-width: 100%;
-  overflow-x: auto;
-}
-
-.galleryThumbs button {
-  background: rgba(30, 30, 30, 0.04);
-  border: 2px solid rgba(30, 30, 30, 0.08);
-  border-radius: 1.2rem;
-  flex: 0 0 auto;
-  height: 6rem;
-  overflow: hidden;
-  position: relative;
-  transition:
-    border-color var(--duration-base) var(--ease-out),
-    opacity var(--duration-base) var(--ease-out),
-    transform var(--duration-base) var(--ease-out);
-  width: 8rem;
-}
-
-.galleryThumbs button:hover {
-  transform: translateY(-0.2rem);
-}
-
-.galleryThumbs button.activeThumb {
-  border-color: var(--color-ocean-blue);
-  opacity: 1;
-}
-
-.galleryThumbs img {
-  object-fit: cover;
-}
-
 @media (max-width: 1080px) {
   .marketplace {
     grid-template-columns: 1fr;
@@ -1127,45 +1029,9 @@
     min-height: 6.8rem;
   }
 
-  .priceSummaryHeader {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .priceSummaryHeader strong {
-    text-align: left;
-  }
-
-  .galleryOverlay {
-    align-items: end;
-    padding: var(--space-2);
-  }
-
-  .galleryDialog {
-    border-radius: 2rem;
-    max-height: calc(100svh - 1.6rem);
-  }
-
-  .galleryFooter,
   .bookingHeader {
     align-items: stretch;
     flex-direction: column;
   }
 
-  .galleryHeader {
-    padding: 1.8rem;
-  }
-
-  .galleryImage {
-    aspect-ratio: 1 / 1.05;
-  }
-
-  .galleryFooter {
-    padding: 1.6rem 1.8rem;
-  }
-
-  .galleryThumbs button {
-    height: 5.4rem;
-    width: 7rem;
-  }
 }

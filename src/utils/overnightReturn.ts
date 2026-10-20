@@ -1,12 +1,12 @@
 /**
  * Overnight return transfers are not sold online.
  *
- * A one-way transfer books the boat for the crossing only — the vessel does
- * not wait at the destination. A pickup on a later day is therefore a second
+ * A route price already includes collecting the customer the same day, but the
+ * vessel does not stay overnight. A pickup on a later day is therefore a second
  * operational run that has to be scheduled and crewed, so it is arranged over
- * WhatsApp rather than being checked out as a round trip. Booking it online
- * would either hold a boat overnight for free or create a booking operations
- * never agreed to.
+ * WhatsApp rather than being checked out online. Booking it online would either
+ * hold a boat overnight for free or create a booking operations never agreed
+ * to.
  */
 export interface OvernightReturnDetails {
   boatName?: string | null;

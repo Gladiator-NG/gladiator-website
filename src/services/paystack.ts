@@ -445,8 +445,10 @@ async function quoteBooking(input: CreateBookingInput): Promise<BookingQuote> {
     }
 
     if (input.rental_type === 'round_trip') {
+      // The route price already covers a same-day return; this legacy type
+      // meant a pickup on a later day, which the team schedules by hand.
       throw new Error(
-        'Round-trip transfers are no longer offered. Please book each directional transfer separately.',
+        'Transfers already include a same-day return. To be collected on a different day, please arrange it with our team.',
       );
     }
 

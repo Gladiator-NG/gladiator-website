@@ -37,6 +37,7 @@ import {
 } from '@/utils/beachHousePricing';
 import { formatBookingTime } from '@/utils/boatBookingHours';
 import { calculateVatBreakdown } from '@/utils/vat';
+import GalleryLightbox from './GalleryLightbox';
 import styles from './reservationPlanner.module.css';
 
 type Experience = BookingType;
@@ -144,6 +145,12 @@ function ReservationPlanner() {
     index: number;
   } | null>(null);
   const reservationRef = useRef<HTMLElement>(null);
+
+  const galleryImageUrls = useMemo(() => {
+    if (!gallery) return [];
+    const images = listingImages(gallery.listing);
+    return images.length > 0 ? images : ['/images/charter-hero.png'];
+  }, [gallery]);
 
   const { boats, isLoading: boatsLoading, error: boatError } = useBoats();
   const {
@@ -643,12 +650,26 @@ function ReservationPlanner() {
                             <Image
                               alt={index === currentImageIndex ? listing.name : ''}
                               fill
+                              quality={90}
                               sizes="(max-width: 880px) 100vw, 36vw"
                               src={imageUrl}
                             />
                           </div>
                         ))}
                       </div>
+                      {/*
+                        Pointer affordance only: the photo itself opens the
+                        gallery. Keyboard and screen reader users get the
+                        labelled Expand button below instead, so the same
+                        action is not announced twice.
+                      */}
+                      <button
+                        aria-hidden="true"
+                        className={styles.photoTrigger}
+                        onClick={() => openGallery(listing, currentImageIndex)}
+                        tabIndex={-1}
+                        type="button"
+                      />
                       <Button
                         aria-label={`Expand ${listing.name} gallery`}
                         className={styles.expandGallery}
@@ -847,6 +868,22 @@ function ReservationPlanner() {
                             </option>
                           ))}
                         </SelectInput>
+                        <p className={styles.returnIncluded}>
+                          <svg
+                            aria-hidden="true"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              d="M7 7h10l-3-3M17 17H7l3 3"
+                              stroke="currentColor"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth="2"
+                            />
+                          </svg>
+                          Return included — collected the same day
+                        </p>
                       </FormField>
                       <div className={styles.full}>
                         <label className={styles.checkboxField}>
@@ -904,7 +941,7 @@ function ReservationPlanner() {
                             }}
                             type="checkbox"
                           />
-                          <span>I also need a pickup for the next day</span>
+                          <span>Collect me on a later day instead</span>
                         </label>
 
                         {needsOvernightReturn && (
@@ -913,14 +950,14 @@ function ReservationPlanner() {
                             id="overnight-return-panel"
                           >
                             <p className={styles.overnightReturnTitle}>
-                              Return pickups are arranged with our team
+                              Later pickups are arranged with our team
                             </p>
                             <p>
-                              This booking covers your outbound crossing only.
-                              The boat does not stay overnight, so a pickup on a
-                              later day is a separate trip that our team
-                              schedules and confirms with you — it can&apos;t be
-                              paid for online yet.
+                              Your booking already includes a return the same
+                              day. The boat does not stay overnight, so being
+                              collected on a later day is a separate trip that
+                              our team schedules and confirms with you — it
+                              can&apos;t be paid for online yet.
                             </p>
 
                             <FormField label="Return date you have in mind (optional)">
@@ -957,8 +994,8 @@ function ReservationPlanner() {
                               Arrange return pickup on WhatsApp
                             </a>
                             <p className={styles.fieldHint}>
-                              You can still book and pay for the outbound
-                              transfer below as normal.
+                              You can still book and pay for the transfer below
+                              as normal.
                             </p>
                           </div>
                         )}
@@ -1154,6 +1191,9 @@ function ReservationPlanner() {
                         </div>
                       )}
                       <div className={styles.staySummaryFooter}>
+                        {experience === 'boat_rental' && (
+                          <small>Both legs included, collected same day.</small>
+                        )}
                         <small>VAT is included in the total payable.</small>
                       </div>
                     </div>
@@ -1266,113 +1306,13 @@ function ReservationPlanner() {
 
       <AnimatePresence>
         {gallery && (
-          <motion.div
-            animate={{ opacity: 1 }}
-            className={styles.galleryOverlay}
-            exit={{ opacity: 0 }}
-            initial={{ opacity: 0 }}
-            onClick={() => setGallery(null)}
-            role="presentation"
-            transition={{ duration: 0.18 }}
-          >
-            <motion.div
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              aria-modal="true"
-              className={styles.galleryDialog}
-              exit={{ opacity: 0, scale: 0.98, y: 18 }}
-              initial={{ opacity: 0, scale: 0.98, y: 24 }}
-              onClick={(event) => event.stopPropagation()}
-              role="dialog"
-              transition={{ type: 'spring', stiffness: 280, damping: 28 }}
-            >
-              <div className={styles.galleryHeader}>
-                <div>
-                  <p>Gallery</p>
-                  <h2>{gallery.listing.name}</h2>
-                </div>
-                <Button
-                  className={styles.galleryClose}
-                  onClick={() => setGallery(null)}
-                  type="button"
-                  variant="ghost"
-                >
-                  Close
-                </Button>
-              </div>
-
-              <div className={styles.galleryImage}>
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    animate={{ opacity: 1, scale: 1 }}
-                    className={styles.galleryImageFrame}
-                    exit={{ opacity: 0, scale: 1.015 }}
-                    initial={{ opacity: 0, scale: 1.015 }}
-                    key={`${gallery.listing.id}-${gallery.index}`}
-                    transition={{ duration: 0.22, ease: [0.22, 0.8, 0.22, 1] }}
-                  >
-                    <Image
-                      alt={gallery.listing.name}
-                      fill
-                      sizes="90vw"
-                      src={
-                        listingImages(gallery.listing)[gallery.index] ??
-                        '/images/charter-hero.png'
-                      }
-                    />
-                  </motion.div>
-                </AnimatePresence>
-                {listingImages(gallery.listing).length > 1 && (
-                  <>
-                    <Button
-                      aria-label="Previous gallery image"
-                      className={`${styles.galleryControl} ${styles.galleryPrevious}`}
-                      onClick={() => setGalleryImage(gallery.index - 1)}
-                      type="button"
-                      variant="icon"
-                    >
-                      <ArrowIcon direction="previous" />
-                    </Button>
-                    <Button
-                      aria-label="Next gallery image"
-                      className={`${styles.galleryControl} ${styles.galleryNext}`}
-                      onClick={() => setGalleryImage(gallery.index + 1)}
-                      type="button"
-                      variant="icon"
-                    >
-                      <ArrowIcon direction="next" />
-                    </Button>
-                  </>
-                )}
-              </div>
-
-              <div className={styles.galleryFooter}>
-                <span>
-                  {gallery.index + 1} of {listingImages(gallery.listing).length}
-                </span>
-                <div className={styles.galleryThumbs}>
-                  {listingImages(gallery.listing).map((imageUrl, index) => (
-                    <Button
-                      aria-label={`View image ${index + 1}`}
-                      className={
-                        index === gallery.index ? styles.activeThumb : undefined
-                      }
-                      key={`${imageUrl}-${index}`}
-                      onClick={() => setGalleryImage(index)}
-                      type="button"
-                      variant="ghost"
-                    >
-                      <Image
-                        alt=""
-                        fill
-                        sizes="7.2rem"
-                        src={imageUrl}
-                      />
-                    </Button>
-                  ))}
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
+          <GalleryLightbox
+            images={galleryImageUrls}
+            index={gallery.index}
+            onClose={() => setGallery(null)}
+            onIndexChange={setGalleryImage}
+            title={gallery.listing.name}
+          />
         )}
       </AnimatePresence>
 

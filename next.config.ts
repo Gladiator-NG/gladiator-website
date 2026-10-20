@@ -3,6 +3,7 @@ import type { NextConfig } from 'next';
 const nextConfig: NextConfig = {
   reactCompiler: true,
   images: {
+    qualities: [55, 75, 85, 90, 95],
     remotePatterns: [
       {
         protocol: 'https',

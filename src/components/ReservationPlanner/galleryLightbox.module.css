@@ -1,0 +1,292 @@
+/*
+ * Full-bleed photo viewer.
+ *
+ * The dialog is a three row grid (header / stage / thumbs) so the photo is
+ * handed exactly the space the chrome does not use. Nothing is positioned on
+ * top of the image, which is what keeps the controls reachable on a phone.
+ */
+
+.overlay {
+  background: rgba(6, 10, 14, 0.92);
+  backdrop-filter: blur(0.8rem);
+  display: flex;
+  inset: 0;
+  position: fixed;
+  z-index: 50;
+}
+
+.dialog {
+  background: #0b1118;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100%;
+  /* Without this the thumb rail's max-content width inflates the dialog. */
+  min-width: 0;
+  overflow: hidden;
+  padding-bottom: env(safe-area-inset-bottom, 0);
+  padding-top: env(safe-area-inset-top, 0);
+  width: 100%;
+}
+
+.dialog:focus {
+  outline: none;
+}
+
+/* Header ------------------------------------------------------------------ */
+
+.header {
+  align-items: center;
+  display: flex;
+  gap: var(--space-4);
+  justify-content: space-between;
+  padding: var(--space-5) var(--space-6);
+}
+
+.heading {
+  min-width: 0;
+}
+
+.heading p {
+  color: var(--color-sky-blue);
+  font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.heading h2 {
+  color: var(--color-white);
+  font-size: clamp(1.8rem, 2.4vw, 2.8rem);
+  letter-spacing: -0.03em;
+  margin: 0.2rem 0 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.headerMeta {
+  align-items: center;
+  display: flex;
+  flex: 0 0 auto;
+  gap: var(--space-3);
+}
+
+.counter {
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 1.3rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.close {
+  align-items: center;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 50%;
+  color: var(--color-white);
+  cursor: pointer;
+  display: flex;
+  height: 4.4rem;
+  justify-content: center;
+  transition: background var(--duration-base) var(--ease-out);
+  width: 4.4rem;
+}
+
+.close:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.closeGlyph {
+  display: block;
+  height: 1.4rem;
+  position: relative;
+  width: 1.4rem;
+}
+
+.closeGlyph::before,
+.closeGlyph::after {
+  background: currentColor;
+  content: '';
+  inset: 50% 0 auto;
+  height: 0.2rem;
+  position: absolute;
+}
+
+.closeGlyph::before {
+  transform: rotate(45deg);
+}
+
+.closeGlyph::after {
+  transform: rotate(-45deg);
+}
+
+/* Stage ------------------------------------------------------------------- */
+
+.stage {
+  /* min-height lets this row shrink instead of pushing the thumbs off-screen. */
+  min-height: 0;
+  position: relative;
+}
+
+.frame {
+  inset: 0;
+  position: absolute;
+  touch-action: pan-y;
+}
+
+.photo {
+  object-fit: contain;
+  user-select: none;
+}
+
+/* Neighbouring images are fetched but never shown. */
+.preload {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.control {
+  align-items: center;
+  background: rgba(10, 16, 22, 0.56);
+  backdrop-filter: blur(0.8rem);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 50%;
+  color: var(--color-white);
+  cursor: pointer;
+  display: flex;
+  height: 4.4rem;
+  justify-content: center;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  transition: background var(--duration-base) var(--ease-out);
+  width: 4.4rem;
+  z-index: 2;
+}
+
+.control:hover {
+  background: rgba(10, 16, 22, 0.82);
+}
+
+/*
+ * Widens the clickable circle beyond the visible one. The backdrop around the
+ * controls dismisses the viewer, so a near-miss on an arrow should still
+ * navigate rather than close everything.
+ */
+.control::before {
+  border-radius: 50%;
+  content: '';
+  inset: -1.2rem;
+  position: absolute;
+}
+
+.previous {
+  left: var(--space-4);
+}
+
+.next {
+  right: var(--space-4);
+}
+
+/* Thumbnails -------------------------------------------------------------- */
+
+.thumbRail {
+  min-width: 0;
+  padding: var(--space-3) var(--space-5) var(--space-5);
+}
+
+.thumbs {
+  display: flex;
+  gap: var(--space-2);
+  justify-content: safe center;
+  list-style: none;
+  margin: 0;
+  overflow-x: auto;
+  padding: 0;
+  scrollbar-width: none;
+}
+
+.thumbs::-webkit-scrollbar {
+  display: none;
+}
+
+.thumb {
+  background: rgba(255, 255, 255, 0.06);
+  border: 2px solid transparent;
+  border-radius: 1rem;
+  cursor: pointer;
+  display: block;
+  flex: 0 0 auto;
+  height: 6rem;
+  opacity: 0.55;
+  overflow: hidden;
+  padding: 0;
+  position: relative;
+  transition:
+    opacity var(--duration-base) var(--ease-out),
+    border-color var(--duration-base) var(--ease-out);
+  width: 8.8rem;
+}
+
+.thumb img {
+  object-fit: cover;
+}
+
+.thumb:hover {
+  opacity: 0.85;
+}
+
+.activeThumb {
+  border-color: var(--color-sky-blue);
+  opacity: 1;
+}
+
+/* Focus ------------------------------------------------------------------- */
+
+.close:focus-visible,
+.control:focus-visible,
+.thumb:focus-visible {
+  outline: 3px solid var(--color-sun-yellow);
+  outline-offset: 2px;
+}
+
+/* Phones ------------------------------------------------------------------ */
+
+@media (max-width: 880px) {
+  .header {
+    padding: var(--space-4);
+  }
+
+  .control {
+    height: 4rem;
+    width: 4rem;
+  }
+
+  .previous {
+    left: var(--space-2);
+  }
+
+  .next {
+    right: var(--space-2);
+  }
+
+  .thumbRail {
+    padding: var(--space-2) var(--space-3) var(--space-4);
+  }
+
+  .thumb {
+    height: 4.8rem;
+    width: 7rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .close,
+  .control,
+  .thumb {
+    transition: none;
+  }
+}
