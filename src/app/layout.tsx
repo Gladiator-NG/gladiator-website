@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import QueryProvider from '@/context/QueryProvider';
+import { HolidayFavicon } from '@/components/Holiday/HolidayFavicon';
+import { holidaySeasonScript } from '@/utils/holidaySeason';
 import './globals.css';
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
@@ -55,8 +57,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    // The holiday script sets data-season on <html> before hydration.
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{ __html: holidaySeasonScript() }}
+        />
+      </head>
       <body>
+        <HolidayFavicon />
         <QueryProvider>{children}</QueryProvider>
       </body>
     </html>

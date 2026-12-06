@@ -3,6 +3,11 @@
 import Image from 'next/image';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ButtonLink } from '@/components/ui';
+import {
+  DefaultOnly,
+  HolidayOnly,
+  Snowfall,
+} from '@/components/Holiday/SantaHat';
 import styles from './hero.module.css';
 
 const heroSlides = [
@@ -63,6 +68,7 @@ function Hero() {
         </motion.div>
       ))}
       <div className={styles.overlay} />
+      <Snowfall />
 
       <div className={`wrap ${styles.inner}`}>
         <div className={styles.content}>
@@ -81,7 +87,8 @@ function Hero() {
               }
               transition={{ delay: 1.62, duration: 1.08, ease: 'linear' }}
             >
-              Private yacht cruises / Lagos
+              <DefaultOnly>Private yacht cruises / Lagos</DefaultOnly>
+              <HolidayOnly>Festive yacht cruises / Lagos</HolidayOnly>
             </motion.span>
           </motion.p>
           <h1>

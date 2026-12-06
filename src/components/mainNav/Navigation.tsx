@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import { ButtonLink, SmoothLink } from '@/components/ui';
+import { SantaHat } from '@/components/Holiday/SantaHat';
 import styles from './navigation.module.css';
 
 const links = [
@@ -56,13 +57,16 @@ function Navigation() {
             setIsMobileMenuOpen(false);
           }}
         >
-          <Image
-            src="/brand/gladiator_icon.png"
-            alt=""
-            width={96}
-            height={96}
-            className={styles.mark}
-          />
+          <span className={styles.markWrap}>
+            <Image
+              src="/brand/gladiator_icon.png"
+              alt=""
+              width={96}
+              height={96}
+              className={styles.mark}
+            />
+            <SantaHat className={styles.hat} />
+          </span>
           <span>GLADIATOR</span>
         </a>
 

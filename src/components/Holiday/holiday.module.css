@@ -1,0 +1,65 @@
+/*
+ * Holiday theme. Everything here stays hidden unless the season script
+ * has set html[data-season='holiday'] (see src/utils/holidaySeason.ts).
+ */
+
+.hat,
+.snow,
+.holidayOnly {
+  display: none;
+}
+
+:global(html[data-season='holiday']) .hat,
+:global(html[data-season='holiday']) .snow {
+  display: block;
+}
+
+:global(html[data-season='holiday']) .holidayOnly {
+  display: inline;
+}
+
+:global(html[data-season='holiday']) .defaultOnly {
+  display: none;
+}
+
+.hat {
+  pointer-events: none;
+  filter: drop-shadow(0 0.2rem 0.4rem rgba(3, 12, 20, 0.35));
+}
+
+@keyframes snowFall {
+  from {
+    transform: translate3d(0, -10vh, 0);
+  }
+
+  to {
+    transform: translate3d(var(--snow-drift, 0), 110vh, 0);
+  }
+}
+
+.snow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.snow span {
+  position: absolute;
+  top: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 0.6rem rgba(255, 255, 255, 0.6);
+  opacity: 0.7;
+  animation-name: snowFall;
+  animation-iteration-count: infinite;
+  animation-timing-function: linear;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global(html[data-season='holiday']) .snow {
+    display: none;
+  }
+}

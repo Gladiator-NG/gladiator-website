@@ -94,12 +94,12 @@
   text-transform: uppercase;
 }
 
-.eyebrow span {
+.eyebrow > span {
   display: inline-block;
   position: relative;
 }
 
-.eyebrow span::after {
+.eyebrow > span::after {
   content: '';
   width: 1px;
   position: absolute;
@@ -166,13 +166,13 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .eyebrow span::after {
+  .eyebrow > span::after {
     animation: heroCursorFade 1.28s steps(1, end) 1.62s both;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .eyebrow span::after {
+  .eyebrow > span::after {
     display: none;
   }
 }

@@ -23,10 +23,27 @@
   text-transform: uppercase;
 }
 
+.markWrap {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
 .mark {
   width: 4rem;
   height: 4rem;
   object-fit: contain;
+}
+
+/* Holiday season: the hat sits on the sun in the logo. */
+.hat {
+  position: absolute;
+  top: -0.2rem;
+  left: 0.95rem;
+  width: 2.2rem;
+  height: auto;
+  transform: rotate(14deg);
+  transform-origin: 50% 100%;
 }
 
 .desktopNav {
@@ -170,6 +187,12 @@
   .mark {
     width: 3.6rem;
     height: 3.6rem;
+  }
+
+  .hat {
+    top: -0.2rem;
+    left: 0.85rem;
+    width: 1.95rem;
   }
 }
 
