@@ -164,14 +164,6 @@ function GalleryLightbox({
     });
   }, [index, reduceMotion]);
 
-  // Neighbours stay mounted so arrows and swipes never land on a blank frame.
-  const preloaded =
-    total > 1
-      ? [(index - 1 + total) % total, (index + 1) % total].filter(
-          (neighbour) => neighbour !== index,
-        )
-      : [];
-
   return (
     <motion.div
       animate={{ opacity: 1 }}
@@ -250,25 +242,12 @@ function GalleryLightbox({
               className={styles.photo}
               draggable={false}
               fill
-              quality={85}
+              loading="eager"
               ref={photoRef}
               sizes="100vw"
               src={images[index]}
             />
           </motion.div>
-
-          {preloaded.map((neighbour) => (
-            <Image
-              alt=""
-              aria-hidden="true"
-              className={styles.preload}
-              fill
-              key={`preload-${neighbour}`}
-              quality={85}
-              sizes="100vw"
-              src={images[neighbour]}
-            />
-          ))}
 
           {total > 1 && (
             <>

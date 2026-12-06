@@ -82,11 +82,6 @@ function nightsBetween(arrival: string, departure: string) {
   return Math.max(0, Math.round(duration / (1000 * 60 * 60 * 24)));
 }
 
-function listingImage(listing: Listing) {
-  return listing.images?.find((image) => image.id === listing.cover_image_id)
-    ?.image_url ?? listing.images?.[0]?.image_url;
-}
-
 function listingImages(listing: Listing) {
   const images = listing.images ?? [];
   const cover = images.find((image) => image.id === listing.cover_image_id);
@@ -619,10 +614,12 @@ function ReservationPlanner() {
             <div className={styles.listings}>
               {filteredAssets.map((listing) => {
                 const images = listingImages(listing);
-                const fallbackImage =
-                  listingImage(listing) ?? '/images/charter-hero.png';
-                const currentImageIndex = imageIndexes[listing.id] ?? 0;
-                const galleryImages = images.length > 0 ? images : [fallbackImage];
+                const currentImageIndex = Math.min(
+                  imageIndexes[listing.id] ?? 0,
+                  Math.max(0, images.length - 1),
+                );
+                const currentImage =
+                  images[currentImageIndex] ?? '/images/charter-hero.png';
                 const boat = isBoat(listing);
                 const rate =
                   experience === 'boat_rental'
@@ -639,24 +636,13 @@ function ReservationPlanner() {
                     selected={listing.id === assetId}
                   >
                     <div className={styles.photo}>
-                      <div
-                        className={styles.imageTrack}
-                        style={{
-                          transform: `translate3d(-${currentImageIndex * 100}%, 0, 0)`,
-                        }}
-                      >
-                        {galleryImages.map((imageUrl, index) => (
-                          <div className={styles.imageSlide} key={`${imageUrl}-${index}`}>
-                            <Image
-                              alt={index === currentImageIndex ? listing.name : ''}
-                              fill
-                              quality={90}
-                              sizes="(max-width: 880px) 100vw, 36vw"
-                              src={imageUrl}
-                            />
-                          </div>
-                        ))}
-                      </div>
+                      <Image
+                        alt={listing.name}
+                        className={styles.listingImage}
+                        fill
+                        sizes="(max-width: 880px) 100vw, 36vw"
+                        src={currentImage}
+                      />
                       {/*
                         Pointer affordance only: the photo itself opens the
                         gallery. Keyboard and screen reader users get the

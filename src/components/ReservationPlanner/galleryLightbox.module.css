@@ -142,12 +142,6 @@
   user-select: none;
 }
 
-/* Neighbouring images are fetched but never shown. */
-.preload {
-  opacity: 0;
-  pointer-events: none;
-}
-
 .control {
   align-items: center;
   background: rgba(10, 16, 22, 0.56);
